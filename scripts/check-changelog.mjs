@@ -35,8 +35,15 @@ function getFiles() {
 	}
 }
 
+// Neither is in the package's `files`, so a change to them alone ships nothing.
+function isUnpublished(file) {
+	return file === "package-lock.json" || file.startsWith(".github/");
+}
+
 const files = getFiles();
-const otherFiles = files.filter((file) => file !== "CHANGELOG.md");
+const otherFiles = files.filter(
+	(file) => file !== "CHANGELOG.md" && !isUnpublished(file),
+);
 const changelogChanged = files.includes("CHANGELOG.md");
 
 if (otherFiles.length > 0 && !changelogChanged) {
@@ -52,5 +59,5 @@ if (otherFiles.length > 0 && !changelogChanged) {
 console.log(
 	otherFiles.length > 0
 		? "CHANGELOG.md updated for file changes."
-		: "No file changes; changelog check skipped.",
+		: "No published file changes; changelog check skipped.",
 );
